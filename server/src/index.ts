@@ -148,6 +148,10 @@ function start() {
   });
 
   app.use('/api', authenticate);
+  app.get('/api/adventures/most-potent-brew/guide', dmOnly, (_req, res) => {
+    res.type('text/plain');
+    res.sendFile(resolve('adventures/most-potent-brew.md'));
+  });
   app.get('/api/state', (_req, res) => res.json(game.state(res.locals.user)));
   app.get('/api/characters/:id/export', dmOnly, (req, res) => {
     const { id: _id, inventory, ...character } = game.character(id.parse(req.params.id));

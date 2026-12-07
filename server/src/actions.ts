@@ -6,6 +6,7 @@ import { loginName, passwordHash } from './auth.js';
 import { transaction } from './database.js';
 import { Game, uuid } from './game.js';
 import { requireThat } from './rules.js';
+import { installMostPotentBrew } from './adventures/most-potent-brew.js';
 import { combatAction } from './combat.js';
 
 const pin = z.string().regex(/^\d{4,12}$/, 'PIN должен содержать от 4 до 12 цифр.');
@@ -214,6 +215,8 @@ function playerAction(game: Game, user: User, action: string, input: unknown) {
 
 function dmAction(game: Game, actor: User, action: string, input: unknown) {
   switch (action) {
+    case 'adventure.installMostPotentBrew':
+      return installMostPotentBrew(game, actor);
     case 'player.save': {
       const data = z.object({ id: id.optional(), name, pin: pin.optional(), characterId: possibleId }).parse(input);
       const login = 'p:' + loginName(data.name);

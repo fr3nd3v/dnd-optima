@@ -176,7 +176,8 @@ export function NameGenerator({ close }: { close: () => void }) {
 }
 
 export function Settings() {
-  const { write, notify } = useGame();
+  const { state, action, write, notify } = useGame();
+  const [adventure, setAdventure] = useState(false);
   const [names, setNames] = useState(false);
   const [path, setPath] = useState('');
   const [working, setWorking] = useState(false);
@@ -194,6 +195,24 @@ export function Settings() {
     <div className="split-grid"><Card><h2><Download size={20}/> Резервная копия</h2><p>Сохраните базу кампании и загруженные изображения на компьютере мастера.</p>
       <Button tone="primary" disabled={working} onClick={() => void backup()}>{working ? 'Копирование…' : 'Создать резервную копию'}</Button>{path && <p><code>{path}</code></p>}</Card>
       <Card><h2><BookOpen size={20}/> Генератор имён</h2><p>Случайные имена для персонажей, встреч и торговцев.</p><Button onClick={() => setNames(true)}><WandSparkles size={17}/> Открыть генератор</Button></Card></div>
+    <Section title="Приключения">
+      <Card><h2>Особо крепкое пиво</h2><p>Три готовых героя 1-го уровня, шесть сцен, раздатки и три встречи. На 2–4 часа.</p>
+        <div className="actions">
+          <Button tone="primary" disabled={state.dm!.mostPotentBrewInstalled} onClick={() => setAdventure(true)}>
+            {state.dm!.mostPotentBrewInstalled ? 'Приключение загружено' : 'Загрузить приключение'}
+          </Button>
+          <a className="button button-secondary" href="/api/adventures/most-potent-brew/guide" target="_blank" rel="noreferrer">Памятка мастера</a>
+        </div>
+      </Card>
+    </Section>
+    {adventure && <Modal title="Загрузить «Особо крепкое пиво»" close={() => setAdventure(false)}>
+      <Form submit="Загрузить в кампанию" onSubmit={async () => {
+        await action('adventure.installMostPotentBrew');
+        notify('Приключение загружено. Назначьте готовых героев игрокам.');
+      }} done={() => setAdventure(false)}>
+        <p>В кампанию добавятся снаряжение, черновики сцен и боёв, а также недостающие листы героев. Мастер сам запускает сцены и бои.</p>
+      </Form>
+    </Modal>}
     {names && <NameGenerator close={() => setNames(false)}/>}
   </>;
 }

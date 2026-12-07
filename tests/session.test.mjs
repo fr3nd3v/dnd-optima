@@ -328,4 +328,54 @@ test('campaign end to end through HTTP, SQLite and Socket.IO', { timeout: 35000 
     assert.equal((await alice.state()).character.xp, 20);
     assert.equal((await dm.state()).dm.characters.length, 3);
   });
+
+  await t.test('adventure import preserves the campaign and leaves encounters and handouts pending', async () => {
+    await anonymous.api('/adventures/most-potent-brew/guide', undefined, 401);
+    await alice.api('/adventures/most-potent-brew/guide', undefined, 403);
+    const guide = await dm.api('/adventures/most-potent-brew/guide');
+    assert.match(guide.toString(), /А2, Б3, В1, Г4/);
+    await alice.action('adventure.installMostPotentBrew', {}, 403);
+
+    const duplicate = await dm.create('characters', { ...blankCharacter(), name: 'ЭЛИАН НОКТЭРН' });
+    const first = await dm.create('characters', { ...blankCharacter(), name: 'Элиан Ноктэрн', hp: 3, gold: 6 });
+    await dm.action('adventure.installMostPotentBrew', {}, 409);
+    assert.equal((await dm.state()).dm.mostPotentBrewInstalled, false);
+    assert.equal((await dm.state()).dm.characters.some(c => c.name === 'Круск'), false);
+    await dm.edit('characters', duplicate, { name: 'Другой Элиан' });
+
+    const before = await dm.state();
+    const install = await dm.action('adventure.installMostPotentBrew', {});
+    assert.deepEqual(install, { characters: 3, combats: 3 });
+    await dm.action('adventure.installMostPotentBrew', {}, 409);
+    const after = await dm.state();
+    assert.equal(after.dm.mostPotentBrewInstalled, true);
+    assert.equal(after.dm.characters.length, before.dm.characters.length + 2);
+    assert.deepEqual(after.dm.characters.find(c => c.id === first), before.dm.characters.find(c => c.id === first));
+    assert.deepEqual(after.party, before.party);
+    assert.deepEqual(after.rolls, before.rolls);
+    assert.deepEqual(after.events, before.events);
+    assert.equal(after.combat, null);
+    const monk = after.dm.characters.find(c => c.name.startsWith('Каэлен'));
+    const barbarian = after.dm.characters.find(c => c.name === 'Круск');
+    assert.equal(monk.skills.perception.proficient, true);
+    assert.equal(monk.inventory.find(r => r.item.name === 'Дротик').quantity, 10);
+    assert.equal(barbarian.hp, 14);
+    assert.equal(barbarian.resources.find(r => r.name === 'Ярость').current, 2);
+    assert.equal(barbarian.inventory.find(r => r.item.name === 'Метательное копьё').quantity, 4);
+    assert.equal(barbarian.inventory.some(r => r.item.name === 'Зелье лечения'), false);
+    const combats = after.dm.combats.filter(c => c.name.startsWith('Особо крепкое пиво'));
+    assert.equal(combats.length, 3);
+    assert.ok(combats.every(c => c.phase === 'draft' && c.participants.some(p => p.characterId === first)));
+    assert.deepEqual(combats.map(c => c.participants.filter(p => p.enemyId).map(p => p.hp)), [[7, 7], [4, 4], [22]]);
+    const drafts = after.dm.events.filter(e => e.name.startsWith('Особо крепкое пиво'));
+    assert.equal(drafts.length, 21);
+    const mosaic = drafts.find(e => e.name.includes('Четыре времени'));
+    assert.ok(mosaic);
+    assert.equal(JSON.stringify(await alice.state()).includes('Четыре времени'), false);
+    await dm.action('event.start', { id: mosaic.id });
+    const handout = (await alice.state()).events.find(e => e.eventId === mosaic.id);
+    assert.match(handout.data.description, /На рассвете ветер/);
+    assert.doesNotMatch(handout.data.description, /А2/);
+  });
+
 });
