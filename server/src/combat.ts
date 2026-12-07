@@ -130,6 +130,11 @@ export function combatAction(game: Game, actor: User, action: string, input: unk
       notifyTurn(game, actor, combat);
       break;
     }
+    case 'combat.enemyHp': {
+      const { visible } = z.object({ visible: z.boolean() }).parse(input);
+      combat.showEnemyHp = visible;
+      break;
+    }
     case 'combat.round': {
       const { round } = z.object({ round: positive }).parse(input);
       requireThat(combat.phase === 'active', 'Сражение ещё не началось.');

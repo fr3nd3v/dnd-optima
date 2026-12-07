@@ -62,7 +62,7 @@ export type Participant = {
   armor: number; description: string; notes: string; attacks: EnemyData['attacks']; conditions: string[];
 };
 export type Combat = { id: string; name: string; phase: 'draft' | 'active' | 'ended'; round: number;
-  turnId: string | null; participants: Participant[]; canUndo?: boolean };
+  turnId: string | null; participants: Participant[]; canUndo?: boolean; showEnemyHp?: boolean };
 export type VisibleParticipant = Pick<Participant, 'id' | 'name' | 'initiative'> & Partial<Pick<Participant, 'hp' | 'maxHp' | 'tempHp' | 'conditions'>>;
 export type VisibleCombat = Omit<Combat, 'participants'> & { participants: VisibleParticipant[] };
 export type State = {

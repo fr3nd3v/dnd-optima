@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CircleStop, CopyPlus, Dice5, Heart, Play, Plus, Shield, Swords, Trash2, Undo2, X } from 'lucide-react';
 import { type Combat, type Enemy, type EnemyData, type Participant, type Roll, signed } from '../../shared/game.js';
 import { runTask, useGame } from './session.js';
-import { Badge, Button, Card, Empty, Form, Heading, Modal, NumberField, PicturePicker, PictureView, ProgressBar, Section, Select, Text } from './ui.js';
+import { Badge, Button, Card, CheckBox, Empty, Form, Heading, Modal, NumberField, PicturePicker, PictureView, ProgressBar, Section, Select, Text } from './ui.js';
 
 export function EnemyLibrary() {
   const { state, action, notify } = useGame();
@@ -63,6 +63,8 @@ export function CombatPage({ newInitially = false, sendEvent }: { newInitially?:
         {combats.map(c => <option value={c.id} key={c.id}>{c.name} · {c.phase === 'active' ? 'идёт' : c.phase === 'ended' ? 'завершено' : 'подготовка'}</option>)}</Select></div>}
     {c && <>
       <Card className="combat-toolbar"><div className="identity"><span className="square-icon"><Swords size={19}/></span><div><h2>{c.name}</h2><span>{active ? `Раунд ${c.round} · ${c.participants.find(p => p.id === c.turnId)?.name ?? 'Нет участников'}` : ended ? 'Завершено' : 'Подготовка'}</span></div></div>
+        {!ended && <CheckBox label="Показывать игрокам HP противников" checked={c.showEnemyHp ?? false}
+          onChange={visible => change('enemyHp', { visible })} />}
         <div className="actions">
           {!ended && <Button onClick={() => setDialog({ type: 'add' })}><Plus size={16}/> Участник</Button>}
           {!ended && <Button disabled={!c.participants.length} onClick={() => change('initiative', { value: null })}><Dice5 size={16}/> Бросить инициативу</Button>}
@@ -168,6 +170,7 @@ export function PlayerCombat() {
       <Section title="Порядок ходов"><Card className="table-card">{c.participants.map(p => <div key={p.id} className={'line-row player-combat-row ' + (c.turnId === p.id ? 'active-turn' : '')}>
         <Shield size={17}/><div><strong>{p.name}</strong>
           {p.hp !== undefined && <small>HP {p.hp}/{p.maxHp}{p.tempHp ? ` + ${p.tempHp}` : ''}</small>}
+          {p.hp !== undefined && p.maxHp !== undefined && <ProgressBar value={p.hp} max={p.maxHp} tone="health" />}
           {p.conditions && p.conditions.length > 0 && <div className="actions">{p.conditions.map(label => <Badge key={label}>{label}</Badge>)}</div>}</div>
         <Badge>{p.initiative}</Badge>{c.turnId === p.id && <Badge tone="green">Активный ход</Badge>}
       </div>)}</Card></Section>

@@ -260,6 +260,16 @@ test('campaign end to end through HTTP, SQLite and Socket.IO', { timeout: 35000 
     assert.equal(view.combat.participants.find(p => p.id === a.id).hp, 8);
     assert.equal(view.combat.participants.find(p => p.id === e1.id).hp, undefined);
     assert.equal(JSON.stringify(view).includes('attack-secret'), false);
+    await alice.action('combat.enemyHp', { id: combat, visible: true }, 403);
+    await dm.action('combat.enemyHp', { id: combat, visible: true });
+    const revealed = await alice.state();
+    const enemyView = revealed.combat.participants.find(p => p.id === e1.id);
+    assert.equal(enemyView.hp, 5);
+    assert.equal(enemyView.maxHp, 8);
+    assert.equal(enemyView.tempHp, undefined);
+    assert.equal(JSON.stringify(revealed).includes('attack-secret'), false);
+    await dm.action('combat.enemyHp', { id: combat, visible: false });
+    assert.equal((await alice.state()).combat.participants.find(p => p.id === e1.id).hp, undefined);
     assert.equal((await bob.state()).combat.participants.find(p => p.id === a.id).hp, undefined);
     const dmCombat = (await dm.state()).dm.combats[0];
     assert.equal(dmCombat.participants.find(p => p.id === e1.id).hp, 5);

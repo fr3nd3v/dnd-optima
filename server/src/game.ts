@@ -195,7 +195,11 @@ export class Game {
       id: active.id, name: active.name, phase: active.phase, round: active.round, turnId: active.turnId,
       participants: active.participants.map(p => {
         const { id, name, initiative, hp, maxHp, tempHp, conditions } = this.participant(p);
-        return { id, name, initiative, ...(p.characterId && p.characterId === character?.id ? { hp, maxHp, tempHp, conditions } : {}) };
+        const ownCharacter = p.characterId && p.characterId === character?.id;
+        return { id, name, initiative,
+          ...(ownCharacter ? { hp, maxHp, tempHp, conditions } : {}),
+          ...(p.enemyId && active.showEnemyHp ? { hp, maxHp } : {})
+        };
       })
     } : null;
     const state: State = { user, character, party, rolls, logs, events, stores, storeItems, combat };
@@ -203,8 +207,8 @@ export class Game {
       players: this.players(), characters: this.collection<CharacterData>('characters').map(c => this.character(c.id, c)),
       items: this.collection('items'), images: this.all('SELECT id,name FROM images ORDER BY rowid DESC') as { id: string; name: string }[],
       enemies: this.collection('enemies'), shops: this.collection('shops'), events: this.collection('events'),
-      combats: this.collection<StoredCombat>('combats').map(({ id, name, phase, round, turnId, participants, undo }) =>
-        ({ id, name, phase, round, turnId, participants: participants.map(p => this.participant(p)), canUndo: Boolean(undo) }))
+      combats: this.collection<StoredCombat>('combats').map(({ id, name, phase, round, turnId, participants, undo, showEnemyHp }) =>
+        ({ id, name, phase, round, turnId, participants: participants.map(p => this.participant(p)), canUndo: Boolean(undo), showEnemyHp: showEnemyHp ?? false }))
     };
     return state;
   }
