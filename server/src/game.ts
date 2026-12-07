@@ -13,11 +13,14 @@ export type StoredCombat = Omit<Combat, 'canUndo'> & {
 };
 type Table = 'characters' | 'items' | 'enemies' | 'shops' | 'combats' | 'events';
 export const uuid = randomUUID;
+export const mostPotentBrewKey = 'adventure:most-potent-brew';
 const fromJson = <T>(value: unknown) => JSON.parse(String(value)) as T;
 const now = () => new Date().toISOString();
 
 export class Game {
   constructor(readonly db: DatabaseSync, readonly isOnline: (id: string) => boolean) {}
+
+  hasMostPotentBrew() { return Boolean(this.get('SELECT key FROM settings WHERE key=?', mostPotentBrewKey)); }
 
   all(sql: string, ...args: SQLInputValue[]): Row[] { return this.db.prepare(sql).all(...args); }
   get(sql: string, ...args: SQLInputValue[]): Row | undefined { return this.db.prepare(sql).get(...args); }
@@ -204,6 +207,7 @@ export class Game {
     } : null;
     const state: State = { user, character, party, rolls, logs, events, stores, storeItems, combat };
     if (isDM) state.dm = {
+      mostPotentBrewInstalled: this.hasMostPotentBrew(),
       players: this.players(), characters: this.collection<CharacterData>('characters').map(c => this.character(c.id, c)),
       items: this.collection('items'), images: this.all('SELECT id,name FROM images ORDER BY rowid DESC') as { id: string; name: string }[],
       enemies: this.collection('enemies'), shops: this.collection('shops'), events: this.collection('events'),

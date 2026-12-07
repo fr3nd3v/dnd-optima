@@ -69,7 +69,7 @@ export type State = {
   user: User; character: Character | null; party: { gold: number; inventory: InventoryItem[] };
   rolls: Roll[]; logs: Log[]; events: EventRun[]; stores: Shop[]; storeItems: Item[];
   combat: VisibleCombat | null;
-  dm?: { players: Player[]; characters: Character[]; items: Item[]; images: Picture[]; enemies: Enemy[];
+  dm?: { mostPotentBrewInstalled: boolean; players: Player[]; characters: Character[]; items: Item[]; images: Picture[]; enemies: Enemy[];
     shops: Shop[]; events: EventDraft[]; combats: Combat[] };
 };
 
