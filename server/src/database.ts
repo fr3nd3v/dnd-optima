@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { join, resolve } from 'node:path';
+import { insertStarterCatalog } from './starter-catalog.js';
 
 export function openDatabase(directory = process.env.DND_DATA_DIR ?? 'data') {
   const dataDir = resolve(directory);
@@ -55,7 +56,12 @@ export function openDatabase(directory = process.env.DND_DATA_DIR ?? 'data') {
     PRAGMA user_version=1;
     COMMIT;
   `);
-  if (version > 1) throw new Error('База создана более новой версией приложения.');
+  if (version > 2) throw new Error('База создана более новой версией приложения.');
+  if (version < 2) transaction(db, () => {
+    if (Number(db.prepare('PRAGMA user_version').get()?.user_version) !== 1) return;
+    insertStarterCatalog(db);
+    db.exec('PRAGMA user_version=2');
+  });
   return { db, dataDir, uploadsDir, backupsDir };
 }
 

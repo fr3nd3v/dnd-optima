@@ -50,3 +50,9 @@ npm start
 В режиме разработки откройте `http://localhost:5173`. Vite перенаправляет API и Socket.IO на порт 3000. В собранной версии Express обслуживает приложение, API и Socket.IO через один порт. `DND_DATA_DIR` задаёт отдельную папку данных, например для локальной проверки.
 
 `npm test` проверяет игровые правила, права доступа и сквозные операции через временную SQLite. Для игрового запуска после установки интернет не требуется.
+
+## Стартовый каталог
+
+При первом запуске или обновлении базы добавляются 20 предметов и 20 шаблонов противников из SRD 5.1. Они доступны мастеру в разделах **Предметы** и **Противники**. Имеющиеся записи с тем же названием сохраняются. Описания переведены и сокращены для интерфейса. Шаблоны используют средние HP, КД и модификатор инициативы по Ловкости. Мастер применяет особые эффекты вручную.
+
+> This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.

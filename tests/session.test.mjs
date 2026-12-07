@@ -264,7 +264,7 @@ test('campaign end to end through HTTP, SQLite and Socket.IO', { timeout: 35000 
     const dmCombat = (await dm.state()).dm.combats[0];
     assert.equal(dmCombat.participants.find(p => p.id === e1.id).hp, 5);
     assert.equal(dmCombat.participants.find(p => p.id === e2.id).hp, 8);
-    assert.equal((await dm.state()).dm.enemies[0].maxHp, 8);
+    assert.equal((await dm.state()).dm.enemies.find(e => e.id === enemy).maxHp, 8);
     await dm.action('combat.undo', { id: combat });
     assert.equal((await alice.state()).character.hp, 10);
     await dm.action('combat.condition', { id: combat, participantId: a.id, label: 'Напуган', remove: false });
